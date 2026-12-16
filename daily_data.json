@@ -1,7 +1,7 @@
 {
-  "last_updated": "16 Dec 2026, 01:55 PM IST",
+  "last_updated": "16 Dec 2026, 07:20 PM IST",
   "nifty": {
-    "close": 25704.7,
+    "close": 25666.7,
     "regime": "Above 200-DMA \u2022 Risk-On Regime"
   },
   "fii_dii_latest": {
@@ -51,84 +51,84 @@
       "sector": "Defence Electronics",
       "horizon": "Short-Term (2-3 Weeks)",
       "action": "WATCH",
-      "cmp": 425.75,
+      "cmp": 423.2,
       "buy_zone": "Trigger > \u20b9429.6",
-      "stop_loss": 411.43,
-      "t1": 465.94,
-      "t2": 484.11,
+      "stop_loss": 408.68,
+      "t1": 471.44,
+      "t2": 492.36,
       "swing_low": 402.2,
-      "atr": 9.55,
-      "logic": "Tech: CMP vs 21-EMA (413.3), RSI 67.8, Vol 0.48x. Funda: Q2 PAT +24% YoY, Zero Debt. Flow: DII/MF Delivery 61%."
+      "atr": 9.68,
+      "logic": "Tech: CMP vs 21-EMA (413.1), RSI 65.0, Vol 0.83x. Funda: Q2 PAT +24% YoY, Zero Debt. Flow: DII/MF Delivery 61%."
     },
     {
       "symbol": "TRENT",
       "sector": "Retail & Apparel",
       "horizon": "Mid-Term (6-8 Months)",
       "action": "WATCH",
-      "cmp": 3138.2,
+      "cmp": 3155.3,
       "buy_zone": "Trigger > \u20b93465.0",
       "stop_loss": 3104.5,
       "t1": 4186.0,
       "t2": 4546.5,
       "swing_low": 3104.5,
       "atr": 85.86,
-      "logic": "Tech: CMP vs 21-EMA (3228.2), RSI 39.3, Vol 0.95x. Funda: ROE 28%, SSSG +18%. Flow: Flexi-Cap MF +0.65% QoQ."
+      "logic": "Tech: CMP vs 21-EMA (3229.7), RSI 40.5, Vol 1.41x. Funda: ROE 28%, SSSG +18%. Flow: Flexi-Cap MF +0.65% QoQ."
     },
     {
       "symbol": "ICICIBANK",
       "sector": "Private Banking",
       "horizon": "Long-Term (1-3 Years)",
       "action": "WATCH",
-      "cmp": 1647.1,
+      "cmp": 1633.3,
       "buy_zone": "Trigger > \u20b91685.1",
       "stop_loss": 1630.7,
       "t1": 1793.9,
       "t2": 1848.3,
       "swing_low": 1630.7,
-      "atr": 33.11,
-      "logic": "Tech: CMP vs 21-EMA (1629.0), RSI 56.9, Vol 0.35x. Funda: RoA 2.3%, PEG 1.12. Flow: Core holding in 8 Flexi-Cap MFs."
+      "atr": 33.64,
+      "logic": "Tech: CMP vs 21-EMA (1627.7), RSI 54.1, Vol 0.62x. Funda: RoA 2.3%, PEG 1.12. Flow: Core holding in 8 Flexi-Cap MFs."
     },
     {
       "symbol": "SUNPHARMA",
       "sector": "Specialty Pharma",
       "horizon": "Short-Term (2-3 Weeks)",
       "action": "BUY",
-      "cmp": 2057.9,
-      "buy_zone": "2037.3 - 2078.5",
-      "stop_loss": 1989.01,
-      "t1": 2195.68,
-      "t2": 2264.57,
+      "cmp": 2084.3,
+      "buy_zone": "2063.5 - 2105.1",
+      "stop_loss": 2014.28,
+      "t1": 2224.34,
+      "t2": 2294.36,
       "swing_low": 1872.4,
-      "atr": 45.93,
-      "logic": "Tech: CMP vs 21-EMA (1929.2), RSI 67.0, Vol 1.39x. Funda: Specialty Margin Expansion. Flow: FII Cash Accumulation."
+      "atr": 46.68,
+      "logic": "Tech: CMP vs 21-EMA (1931.6), RSI 69.0, Vol 2.0x. Funda: Specialty Margin Expansion. Flow: FII Cash Accumulation."
     },
     {
       "symbol": "HAL",
       "sector": "Aerospace & Defence",
       "horizon": "Mid-Term (6-8 Months)",
       "action": "WATCH",
-      "cmp": 5504.0,
+      "cmp": 5485.0,
       "buy_zone": "Trigger > \u20b95696.0",
       "stop_loss": 5393.0,
       "t1": 6302.0,
       "t2": 6605.0,
       "swing_low": 5393.0,
-      "atr": 142.46,
-      "logic": "Tech: CMP vs 21-EMA (5295.2), RSI 87.6, Vol 0.33x. Funda: ROCE 31%, Strong Order Book. Flow: DII Institutional Support."
+      "atr": 142.64,
+      "logic": "Tech: CMP vs 21-EMA (5293.5), RSI 85.6, Vol 0.45x. Funda: ROCE 31%, Strong Order Book. Flow: DII Institutional Support."
     },
     {
       "symbol": "TCS",
       "sector": "IT Services",
       "horizon": "Long-Term (1-3 Years)",
       "action": "WATCH",
-      "cmp": 2575.0,
+      "cmp": 2562.1,
       "buy_zone": "Trigger > \u20b92743.0",
       "stop_loss": 2486.0,
       "t1": 3257.0,
       "t2": 3514.0,
       "swing_low": 2486.0,
-      "atr": 76.83,
-      "logic": "Tech: CMP vs 21-EMA (2570.0), RSI 44.4, Vol 0.89x. Funda: ROCE 64%, FCF Yield 3.6%. Flow: Steady Flexi-Cap Core."
+      "atr": 77.36,
+      "logic": "Tech: CMP vs 21-EMA (2568.9), RSI 43.5, Vol 1.09x. Funda: ROCE 64%, FCF Yield 3.6%. Flow: Steady Flexi-Cap Core."
     }
   ],
   "institutional_activity": [
