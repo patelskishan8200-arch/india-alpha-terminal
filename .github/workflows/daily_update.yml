@@ -1,0 +1,37 @@
+name: Daily Indian Stock Market Signal & Data Sync
+
+on:
+  schedule:
+    # Runs Monday to Friday at 1:00 PM UTC (6:30 PM IST, after NSE market & FII/DII close)
+    - cron: '0 13 * * 1-5'
+  workflow_dispatch: # Allows manual 1-click trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Fetch NSE prices & compute technical signals
+        run: |
+          python update_market_data.py
+
+      - name: Commit and push updated daily_data.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add daily_data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update daily NSE signals & prices" && git push)
