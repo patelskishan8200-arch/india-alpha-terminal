@@ -1,103 +1,176 @@
 {
-  "last_updated": "15 Dec 2026, 06:30 PM IST",
+  "last_updated": "16 Dec 2026, 01:55 PM IST",
   "nifty": {
-    "close": 25900.60,
-    "regime": "Above 200-DMA • Risk-On Regime"
+    "close": 25704.7,
+    "regime": "Above 200-DMA \u2022 Risk-On Regime"
   },
   "fii_dii_latest": {
     "date": "15 Dec 2026",
-    "fii_net": 1068.20,
+    "fii_net": 1068.2,
     "dii_net": -2475.95,
-    "fii_5d": 10764.00,
-    "dii_5d": 2899.00,
+    "fii_5d": 10764.0,
+    "dii_5d": 2899.0,
     "regime_label": "Selective Rotation",
-    "sizing_note": "Deploy 75% Capital • 1.0% Max Risk/Trade"
+    "sizing_note": "Deploy 75% Capital \u2022 1.0% Max Risk/Trade"
   },
   "fii_dii_history": [
-    { "date": "08 Dec", "fii": -10230.39, "dii": 4649.01 },
-    { "date": "09 Dec", "fii": 3412.23, "dii": -654.44 },
-    { "date": "10 Dec", "fii": 4985.56, "dii": 3944.39 },
-    { "date": "11 Dec", "fii": -444.45, "dii": 1272.32 },
-    { "date": "14 Dec", "fii": 1741.99, "dii": 812.33 },
-    { "date": "15 Dec", "fii": 1068.20, "dii": -2475.95 }
+    {
+      "date": "08 Dec",
+      "fii": -10230.39,
+      "dii": 4649.01
+    },
+    {
+      "date": "09 Dec",
+      "fii": 3412.23,
+      "dii": -654.44
+    },
+    {
+      "date": "10 Dec",
+      "fii": 4985.56,
+      "dii": 3944.39
+    },
+    {
+      "date": "11 Dec",
+      "fii": -444.45,
+      "dii": 1272.32
+    },
+    {
+      "date": "14 Dec",
+      "fii": 1741.99,
+      "dii": 812.33
+    },
+    {
+      "date": "15 Dec",
+      "fii": 1068.2,
+      "dii": -2475.95
+    }
   ],
   "signals": [
     {
       "symbol": "BEL",
       "sector": "Defence Electronics",
       "horizon": "Short-Term (2-3 Weeks)",
-      "action": "BUY",
-      "cmp": 314.50,
-      "buy_zone": "310 - 316",
-      "stop_loss": 297.75,
-      "t1": 340.50,
-      "t2": 354.75,
-      "swing_low": 298.00,
-      "atr": 9.50,
-      "logic": "Tech: VCP 9-day tight contraction breakout above 21-EMA (RSI 64, Vol 2.1x). Funda: Q2 PAT +24% YoY, zero debt. Flow: DII/MF delivery 61%."
+      "action": "WATCH",
+      "cmp": 425.75,
+      "buy_zone": "Trigger > \u20b9429.6",
+      "stop_loss": 411.43,
+      "t1": 465.94,
+      "t2": 484.11,
+      "swing_low": 402.2,
+      "atr": 9.55,
+      "logic": "Tech: CMP vs 21-EMA (413.3), RSI 67.8, Vol 0.48x. Funda: Q2 PAT +24% YoY, Zero Debt. Flow: DII/MF Delivery 61%."
     },
     {
       "symbol": "TRENT",
       "sector": "Retail & Apparel",
       "horizon": "Mid-Term (6-8 Months)",
-      "action": "BUY",
-      "cmp": 6420.00,
-      "buy_zone": "6350 - 6480",
-      "stop_loss": 5940.00,
-      "t1": 7380.00,
-      "t2": 7860.00,
-      "swing_low": 5960.00,
-      "atr": 215.00,
-      "logic": "Tech: 14-week Stage-2 cup breakout on weekly close (W-RSI 66). Funda: ROE 28%, SSSG +18%. Flow: Flexi-Cap MF stake rose +0.65% QoQ."
+      "action": "WATCH",
+      "cmp": 3138.2,
+      "buy_zone": "Trigger > \u20b93465.0",
+      "stop_loss": 3104.5,
+      "t1": 4186.0,
+      "t2": 4546.5,
+      "swing_low": 3104.5,
+      "atr": 85.86,
+      "logic": "Tech: CMP vs 21-EMA (3228.2), RSI 39.3, Vol 0.95x. Funda: ROE 28%, SSSG +18%. Flow: Flexi-Cap MF +0.65% QoQ."
     },
     {
       "symbol": "ICICIBANK",
       "sector": "Private Banking",
       "horizon": "Long-Term (1-3 Years)",
-      "action": "BUY",
-      "cmp": 1345.00,
-      "buy_zone": "1315 - 1355",
-      "stop_loss": 1210.00,
-      "t1": 1615.00,
-      "t2": 1850.00,
-      "swing_low": 1220.00,
-      "atr": 42.00,
-      "logic": "Tech: Bounce off rising 10-Month SMA; 20-Month SMA at ₹1210. Funda: RoA 2.3%, PEG 1.12. Flow: Top core holding across 8 Flexi-Cap funds."
+      "action": "WATCH",
+      "cmp": 1647.1,
+      "buy_zone": "Trigger > \u20b91685.1",
+      "stop_loss": 1630.7,
+      "t1": 1793.9,
+      "t2": 1848.3,
+      "swing_low": 1630.7,
+      "atr": 33.11,
+      "logic": "Tech: CMP vs 21-EMA (1629.0), RSI 56.9, Vol 0.35x. Funda: RoA 2.3%, PEG 1.12. Flow: Core holding in 8 Flexi-Cap MFs."
     },
     {
       "symbol": "SUNPHARMA",
       "sector": "Specialty Pharma",
       "horizon": "Short-Term (2-3 Weeks)",
-      "action": "WATCH",
-      "cmp": 1812.00,
-      "buy_zone": "1825 - 1840 (Trigger)",
-      "stop_loss": 1748.00,
-      "t1": 1975.00,
-      "t2": 2050.00,
-      "swing_low": 1750.00,
-      "atr": 48.00,
-      "logic": "Tech: Forming 3rd VCP contraction below ₹1825 pivot. Funda: US specialty margin expansion. Flow: FII cash accumulation last 4 sessions."
+      "action": "BUY",
+      "cmp": 2057.9,
+      "buy_zone": "2037.3 - 2078.5",
+      "stop_loss": 1989.01,
+      "t1": 2195.68,
+      "t2": 2264.57,
+      "swing_low": 1872.4,
+      "atr": 45.93,
+      "logic": "Tech: CMP vs 21-EMA (1929.2), RSI 67.0, Vol 1.39x. Funda: Specialty Margin Expansion. Flow: FII Cash Accumulation."
     },
     {
-      "symbol": "TATAMOTORS",
-      "sector": "Automobiles",
+      "symbol": "HAL",
+      "sector": "Aerospace & Defence",
       "horizon": "Mid-Term (6-8 Months)",
-      "action": "EXIT",
-      "cmp": 782.00,
-      "buy_zone": "Avoid / Exit",
-      "stop_loss": 815.00,
-      "t1": 720.00,
-      "t2": 680.00,
-      "swing_low": 775.00,
-      "atr": 28.00,
-      "logic": "Tech: Closed below 30-Week MA (₹815) with rising distribution volume. Funda: JLR margin guidance cut. Flow: FII + MF net trimming."
+      "action": "WATCH",
+      "cmp": 5504.0,
+      "buy_zone": "Trigger > \u20b95696.0",
+      "stop_loss": 5393.0,
+      "t1": 6302.0,
+      "t2": 6605.0,
+      "swing_low": 5393.0,
+      "atr": 142.46,
+      "logic": "Tech: CMP vs 21-EMA (5295.2), RSI 87.6, Vol 0.33x. Funda: ROCE 31%, Strong Order Book. Flow: DII Institutional Support."
+    },
+    {
+      "symbol": "TCS",
+      "sector": "IT Services",
+      "horizon": "Long-Term (1-3 Years)",
+      "action": "WATCH",
+      "cmp": 2575.0,
+      "buy_zone": "Trigger > \u20b92743.0",
+      "stop_loss": 2486.0,
+      "t1": 3257.0,
+      "t2": 3514.0,
+      "swing_low": 2486.0,
+      "atr": 76.83,
+      "logic": "Tech: CMP vs 21-EMA (2570.0), RSI 44.4, Vol 0.89x. Funda: ROCE 64%, FCF Yield 3.6%. Flow: Steady Flexi-Cap Core."
     }
   ],
   "institutional_activity": [
-    { "date": "15 Dec 2026", "entity": "NSE Cash Provisional (FII)", "stock": "Broad Large-Cap Basket", "action": "Net Inflow", "value": "+₹1,068.20 Cr", "source": "NSE Daily Report" },
-    { "date": "15 Dec 2026", "entity": "NSE Cash Provisional (DII)", "stock": "Index / PSU Profit Book", "action": "Net Outflow", "value": "-₹2,475.95 Cr", "source": "NSE Daily Report" },
-    { "date": "Nov 2026 Disclosure", "entity": "Parag Parikh Flexi Cap", "stock": "HDFC Bank & Power Grid", "action": "Rising Stake", "value": "+0.42% AUM Weight", "source": "SEBI Monthly Portfolio" },
-    { "date": "Nov 2026 Disclosure", "entity": "HDFC Flexi Cap Fund", "stock": "ICICI Bank & Axis Bank", "action": "Rising Stake", "value": "+0.55% AUM Weight", "source": "SEBI Monthly Portfolio" },
-    { "date": "Nov 2026 Disclosure", "entity": "Kotak Flexicap Fund", "stock": "BEL & Bharat Forge", "action": "Fresh Entry", "value": "1.15% New Allocation", "source": "SEBI Monthly Portfolio" }
+    {
+      "date": "15 Dec 2026",
+      "entity": "NSE Cash Provisional (FII)",
+      "stock": "Broad Large-Cap Basket",
+      "action": "Net Inflow",
+      "value": "+\u20b91,068.20 Cr",
+      "source": "NSE Daily Report"
+    },
+    {
+      "date": "15 Dec 2026",
+      "entity": "NSE Cash Provisional (DII)",
+      "stock": "Index / PSU Profit Book",
+      "action": "Net Outflow",
+      "value": "-\u20b92,475.95 Cr",
+      "source": "NSE Daily Report"
+    },
+    {
+      "date": "Nov 2026 Disclosure",
+      "entity": "Parag Parikh Flexi Cap",
+      "stock": "HDFC Bank & Power Grid",
+      "action": "Rising Stake",
+      "value": "+0.42% AUM Weight",
+      "source": "SEBI Monthly Portfolio"
+    },
+    {
+      "date": "Nov 2026 Disclosure",
+      "entity": "HDFC Flexi Cap Fund",
+      "stock": "ICICI Bank & Axis Bank",
+      "action": "Rising Stake",
+      "value": "+0.55% AUM Weight",
+      "source": "SEBI Monthly Portfolio"
+    },
+    {
+      "date": "Nov 2026 Disclosure",
+      "entity": "Kotak Flexicap Fund",
+      "stock": "BEL & Bharat Forge",
+      "action": "Fresh Entry",
+      "value": "1.15% New Allocation",
+      "source": "SEBI Monthly Portfolio"
+    }
   ]
 }
