@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Alpha & Institutional Signal Terminal (Auto-Updating)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #090d16; color: #e2e8f0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.65); backdrop-filter: blur(10px); }
+    .badge-buy { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-watch { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-exit { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">₹</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">India Alpha &amp; Institutional Signal Terminal</h1>
+          <p class="text-xs text-slate-400">Multi-Horizon Strategy Engine + Automated Daily NSE/FII-DII Feed</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="feed-status-badge" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-2">
+          <span id="feed-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="feed-status-text">Loading live JSON feed...</span>
+        </div>
+        <button onclick="openConfigModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+          ⚙ Data Feed Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2 text-xs font-semibold">
+      <button onclick="switchTab('signals')" id="tab-signals" class="tab-btn px-3.5 py-2 rounded-lg bg-emerald-600 text-white">1. Live Multi-Horizon Signals</button>
+      <button onclick="switchTab('planner')" id="tab-planner" class="tab-btn px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-800">2. Stop-Loss &amp; Position Sizer</button>
+      <button onclick="switchTab('fiidii')" id="tab-fiidii" class="tab-btn px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-800">3. FII/DII &amp; Flexi-Cap Flow</button>
+      <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-800">4. Strategy Rulebook (60-70% Edge)</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-xl p-4">
+        <div class="text-xs text-slate-400 flex justify-between">
+          <span>NIFTY 50 BENCHMARK</span>
+          <span id="kpi-date" class="text-slate-500">15 Dec 2026</span>
+        </div>
+        <div id="kpi-nifty" class="text-2xl font-bold text-white mt-1">25,900.60</div>
+        <div id="kpi-nifty-regime" class="text-xs text-emerald-400 mt-1">Above 200-DMA &bull; Risk-On Regime</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="text-xs text-slate-400">FII CASH NET FLOW (DAILY)</div>
+        <div id="kpi-fii" class="text-2xl font-bold text-emerald-400 mt-1">+₹1,068.20 Cr</div>
+        <div id="kpi-fii-5d" class="text-xs text-slate-400 mt-1">5-Day Net: +₹10,764 Cr (Net Buyers)</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="text-xs text-slate-400">DII CASH NET FLOW (DAILY)</div>
+        <div id="kpi-dii" class="text-2xl font-bold text-rose-400 mt-1">-₹2,475.95 Cr</div>
+        <div id="kpi-dii-5d" class="text-xs text-slate-400 mt-1">5-Day Net: +₹2,899 Cr (SIP Support)</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4">
+        <div class="text-xs text-slate-400">INSTITUTIONAL REGIME &amp; SIZING</div>
+        <div id="kpi-regime" class="text-lg font-bold text-amber-300 mt-1">Selective Rotation</div>
+        <div id="kpi-sizing" class="text-xs text-slate-300 mt-1">Deploy 75% Capital &bull; 1.0% Max Risk/Trade</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE MULTI-HORIZON SIGNALS -->
+    <section id="view-signals" class="space-y-4">
+      <div class="glass-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Actionable Buy / Watch / Exit Signals (Auto-Screened)</h2>
+          <p class="text-xs text-slate-400">Filtered by Technical Structure + Fundamental Quality + FII/DII/MF Accumulation</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="filter-horizon" onchange="renderSignals()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200">
+            <option value="ALL">All Time Horizons</option>
+            <option value="Short-Term (2-3 Weeks)">Short-Term (2-3 Weeks)</option>
+            <option value="Mid-Term (6-8 Months)">Mid-Term (6-8 Months)</option>
+            <option value="Long-Term (1-3 Years)">Long-Term (1-3 Years)</option>
+          </select>
+          <select id="filter-action" onchange="renderSignals()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200">
+            <option value="ALL">All Signals</option>
+            <option value="BUY">BUY NOW</option>
+            <option value="WATCH">WATCHLIST (NEAR TRIGGER)</option>
+            <option value="EXIT">EXIT / TRAIL STOP HIT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/90 text-slate-400 uppercase tracking-wider">
+                <th class="py-3 px-4">Stock / Sector</th>
+                <th class="py-3 px-3">Horizon</th>
+                <th class="py-3 px-3">Signal</th>
+                <th class="py-3 px-3">CMP (₹)</th>
+                <th class="py-3 px-3">Buy Zone (₹)</th>
+                <th class="py-3 px-3 text-rose-400">Exact Stop-Loss</th>
+                <th class="py-3 px-3 text-emerald-400">Targets (T1 / T2)</th>
+                <th class="py-3 px-4">Technical + Fundamental + FII/DII Logic</th>
+                <th class="py-3 px-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="signals-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STOP-LOSS & POSITION SIZER -->
+    <section id="view-planner" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="glass-card rounded-xl p-5 space-y-4">
+        <h2 class="text-base font-bold text-white">Exact Stop-Loss &amp; Position Size Calculator</h2>
+        <p class="text-xs text-slate-400">Calculates ATR-adjusted stop-loss, exact share quantity, and 1:2 / 1:3 R:R targets.</p>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Stock Symbol</label>
+            <input id="calc-symbol" type="text" value="BEL" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Total Capital (₹)</label>
+              <input id="calc-capital" type="number" value="500000" oninput="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Risk Per Trade (%)</label>
+              <input id="calc-risk-pct" type="number" step="0.25" value="1.0" oninput="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Entry Price (₹)</label>
+              <input id="calc-entry" type="number" value="312" oninput="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Swing Low (₹)</label>
+              <input id="calc-swing" type="number" value="298" oninput="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">14-Day ATR (₹)</label>
+              <input id="calc-atr" type="number" value="9.5" oninput="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Time Horizon Mode</label>
+            <select id="calc-horizon" onchange="recalcTrade()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+              <option value="short">Short-Term (2-3 Weeks) &mdash; 1.5x ATR / 6% Max Cap</option>
+              <option value="mid">Mid-Term (6-8 Months) &mdash; 2.2x ATR / 10-WMA Stop</option>
+              <option value="long">Long-Term (1-3 Years) &mdash; 3.0x ATR / 20-Month SMA</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-xl p-5 lg:col-span-2 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Calculated Execution Blueprint: <span id="out-symbol" class="text-emerald-400">BEL</span></h3>
+          <span id="out-rr-badge" class="px-2.5 py-1 rounded text-xs font-semibold badge-buy">R:R 1 : 2.5 Validated</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+            <div class="text-slate-400">EXACT STOP-LOSS</div>
+            <div id="out-sl" class="text-lg font-bold text-rose-400 mt-1">₹297.75</div>
+            <div id="out-sl-pct" class="text-slate-400 mt-0.5">-4.57% from entry</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+            <div class="text-slate-400">POSITION SIZE</div>
+            <div id="out-qty" class="text-lg font-bold text-white mt-1">350 Shares</div>
+            <div id="out-capital-used" class="text-slate-400 mt-0.5">₹1,09,200 deployed</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+            <div class="text-slate-400">TARGET 1 (1:2 R:R)</div>
+            <div id="out-t1" class="text-lg font-bold text-emerald-400 mt-1">₹340.50</div>
+            <div id="out-t1-pnl" class="text-emerald-400/80 mt-0.5">+₹9,975 (+9.13%)</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+            <div class="text-slate-400">TARGET 2 (1:3 R:R)</div>
+            <div id="out-t2" class="text-lg font-bold text-emerald-300 mt-1">₹354.75</div>
+            <div id="out-t2-pnl" class="text-emerald-300/80 mt-0.5">+₹14,962 (+13.70%)</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-3 text-xs text-slate-300">
+          <strong>Exit &amp; Trailing Protocol:</strong> Book 50% quantity at <strong>Target 1</strong> and move Stop-Loss to Cost (<span id="out-breakeven">₹312.00</span>). Trail remaining 50% using the <span id="out-trail-rule">21-Day EMA closing basis</span>. Max capital loss if SL triggers is strictly capped at <strong id="out-max-loss">₹5,000</strong>.
+        </div>
+
+        <div class="h-52">
+          <canvas id="rrChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FII/DII & FLEXI-CAP FLOWS -->
+    <section id="view-fiidii" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-xl p-5 lg:col-span-2">
+          <h3 class="text-base font-bold text-white mb-1">Daily FII vs DII Cash Market Net Activity (₹ Crore)</h3>
+          <p class="text-xs text-slate-400 mb-4">Auto-synced from daily_data.json / NSE provisional cash segment reports</p>
+          <div class="h-64">
+            <canvas id="fiiDiiChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 space-y-3 text-xs">
+          <h3 class="text-base font-bold text-white">4-Regime Institutional Playbook</h3>
+          <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/50">
+            <div class="font-bold text-emerald-300">1. FII Buy + DII Buy (High Conviction)</div>
+            <p class="text-slate-300 mt-1">Deploy 100% allocation. Favor Large-Cap &amp; Flexi-Cap leaders breaking out of Stage-2 bases.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-amber-950/40 border border-amber-800/50">
+            <div class="font-bold text-amber-300">2. FII Sell + DII Buy (Current Cushion)</div>
+            <p class="text-slate-300 mt-1">Deploy 60–75% allocation. Avoid FII-heavy private banks; focus on domestic PSU, Capital Goods &amp; Pharma where DIIs absorb supply.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-sky-950/40 border border-sky-800/50">
+            <div class="font-bold text-sky-300">3. FII Buy + DII Sell (Profit Booking)</div>
+            <p class="text-slate-300 mt-1">Index heavyweights outperform; tighten trailing stops on overheated mid/small caps.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-rose-950/40 border border-rose-800/50">
+            <div class="font-bold text-rose-300">4. FII Sell + DII Sell (Risk-Off)</div>
+            <p class="text-slate-300 mt-1">Cut exposure to 25% or move to Liquid Bees. Do not take fresh 2–3 week swing breakouts.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Institutional Bulk / Flexi-Cap Activity -->
+      <div class="glass-card rounded-xl p-5">
+        <h3 class="text-base font-bold text-white mb-3">Latest Institutional &amp; Flexi-Cap Mutual Fund Footprint</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2.5 px-3">Date / Period</th>
+                <th class="py-2.5 px-3">Institution / AMC</th>
+                <th class="py-2.5 px-3">Stock</th>
+                <th class="py-2.5 px-3">Action</th>
+                <th class="py-2.5 px-3">Value / Stake Change</th>
+                <th class="py-2.5 px-3">Source</th>
+              </tr>
+            </thead>
+            <tbody id="inst-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STRATEGY RULEBOOK -->
+    <section id="view-rules" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+      <div class="glass-card rounded-xl p-5 space-y-3 border-t-4 border-t-emerald-500">
+        <div class="text-emerald-400 font-bold uppercase tracking-wider">Horizon 1 &bull; 2 to 3 Weeks</div>
+        <h3 class="text-base font-bold text-white">VCP + 21-EMA Institutional Swing</h3>
+        <ul class="space-y-2 text-slate-300 list-disc pl-4">
+          <li><strong>Trend Filter:</strong> Price &gt; 50-DMA &gt; 200-DMA; 200-DMA sloping upward; RS Rating &gt; 80 vs Nifty 500.</li>
+          <li><strong>Fundamental Filter:</strong> Latest quarterly YoY PAT growth &ge; 15% and Promoter Pledge &lt; 5%.</li>
+          <li><strong>Institutional Trigger:</strong> NSE 5-day delivery % &gt; 55% or recent DII/MF bulk deal accumulation.</li>
+          <li><strong>Exact Entry:</strong> Breakout above tight 5–12 day pivot high with volume &ge; 1.8x 20-day average volume.</li>
+          <li><strong>Exact Stop-Loss:</strong> Higher of Pivot Swing Low or <code>Entry - 1.5 * ATR(14)</code> (hard cap 6%).</li>
+          <li><strong>Sell / Exit:</strong> 50% at 1:2 R:R, 50% trailed on daily close below 21-EMA, or 15-trading-day time stop.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card rounded-xl p-5 space-y-3 border-t-4 border-t-amber-500">
+        <div class="text-amber-400 font-bold uppercase tracking-wider">Horizon 2 &bull; 6 to 8 Months</div>
+        <h3 class="text-base font-bold text-white">Stage-2 Weekly Base + Earnings Drift</h3>
+        <ul class="space-y-2 text-slate-300 list-disc pl-4">
+          <li><strong>Trend Filter:</strong> Weekly close breaking out of a 10–24 week Stage-2 base; Weekly RSI(14) between 58 and 72.</li>
+          <li><strong>Fundamental Filter:</strong> ROE &ge; 15%, Debt/Equity &lt; 0.6, and consecutive 2 quarters of operating margin expansion.</li>
+          <li><strong>Institutional Trigger:</strong> QoQ increase in Flexi-Cap MF or FII shareholding &ge; +0.40%.</li>
+          <li><strong>Exact Entry:</strong> Weekly close above base resistance (buy within +3% of pivot).</li>
+          <li><strong>Exact Stop-Loss:</strong> Below 10-Week Moving Average (10-WMA) or base midpoint (max 8–10%).</li>
+          <li><strong>Sell / Exit:</strong> Weekly close below 30-WMA, PE re-rating &gt; 2 SD above 5-yr median, or quarterly earnings miss.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card rounded-xl p-5 space-y-3 border-t-4 border-t-indigo-500">
+        <div class="text-indigo-400 font-bold uppercase tracking-wider">Horizon 3 &bull; 1 to 3 Years</div>
+        <h3 class="text-base font-bold text-white">GARP + Monthly 10-SMA Compounder</h3>
+        <ul class="space-y-2 text-slate-300 list-disc pl-4">
+          <li><strong>Trend Filter:</strong> Multi-year structural uptrend; pullback to rising 10-Month SMA with Monthly RSI &gt; 55.</li>
+          <li><strong>Fundamental Filter:</strong> 3-Yr Sales &amp; PAT CAGR &ge; 18%, ROCE &ge; 18%, PEG Ratio &le; 1.25, OCF/PAT &ge; 0.80.</li>
+          <li><strong>Institutional Trigger:</strong> Core holding in 3+ top Flexi-Cap funds with steady/rising stake over 4 quarters.</li>
+          <li><strong>Exact Entry:</strong> Monthly bullish reversal candle off 10-Month SMA or multi-quarter cup-with-handle breakout.</li>
+          <li><strong>Exact Stop-Loss:</strong> Two consecutive monthly closes below the 20-Month SMA.</li>
+          <li><strong>Sell / Exit:</strong> ROCE drops below 14% for 2 quarters, corporate governance red flag, or 20-Month SMA breakdown.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Data Feed Configuration Modal -->
+  <div id="config-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-white">Auto-Update Data Feed Configuration</h3>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300">
+        By default, this page automatically fetches <code>./daily_data.json</code> from the same folder/repository (updated daily at 6:30 PM IST by GitHub Actions). You can also connect a published <strong>Google Sheets CSV URL</strong> below.
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">JSON Feed URL (Default: ./daily_data.json)</label>
+          <input id="cfg-json-url" type="text" value="./daily_data.json" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Optional: Published Google Sheets CSV URL (Overrides JSON)</label>
+          <input id="cfg-csv-url" type="text" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfigModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs">Cancel</button>
+        <button onclick="saveFeedConfig()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Save &amp; Reload Feed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded fallback snapshot (used only if opened locally via file:// without a server)
+    const FALLBACK_DATA = {
+      last_updated: "15 Dec 2026, 06:30 PM IST (Fallback Snapshot)",
+      nifty: { close: 25900.60, regime: "Above 200-DMA • Risk-On Regime" },
+      fii_dii_latest: {
+        date: "15 Dec 2026",
+        fii_net: 1068.20,
+        dii_net: -2475.95,
+        fii_5d: 10764.00,
+        dii_5d: 2899.00,
+        regime_label: "Selective Rotation",
+        sizing_note: "Deploy 75% Capital • 1.0% Max Risk/Trade"
+      },
+      fii_dii_history: [
+        { date: "08 Dec", fii: -10230.39, dii: 4649.01 },
+        { date: "09 Dec", fii: 3412.23, dii: -654.44 },
+        { date: "10 Dec", fii: 4985.56, dii: 3944.39 },
+        { date: "11 Dec", fii: -444.45, dii: 1272.32 },
+        { date: "14 Dec", fii: 1741.99, dii: 812.33 },
+        { date: "15 Dec", fii: 1068.20, dii: -2475.95 }
+      ],
+      signals: [
+        {
+          symbol: "BEL",
+          sector: "Defence Electronics",
+          horizon: "Short-Term (2-3 Weeks)",
+          action: "BUY",
+          cmp: 314.50,
+          buy_zone: "310 - 316",
+          stop_loss: 297.75,
+          t1: 340.50,
+          t2: 354.75,
+          swing_low: 298.00,
+          atr: 9.50,
+          logic: "Tech: VCP 9-day tight contraction breakout above 21-EMA (RSI 64, Vol 2.1x). Funda: Q2 PAT +24% YoY, zero debt. Flow: DII/MF delivery 61%."
+        },
+        {
+          symbol: "TRENT",
+          sector: "Retail & Apparel",
+          horizon: "Mid-Term (6-8 Months)",
+          action: "BUY",
+          cmp: 6420.00,
+          buy_zone: "6350 - 6480",
+          stop_loss: 5940.00,
+          t1: 7380.00,
+          t2: 7860.00,
+          swing_low: 5960.00,
+          atr: 215.00,
+          logic: "Tech: 14-week Stage-2 cup breakout on weekly close (W-RSI 66). Funda: ROE 28%, SSSG +18%. Flow: Flexi-Cap MF stake rose +0.65% QoQ."
+        },
+        {
+          symbol: "ICICIBANK",
+          sector: "Private Banking",
+          horizon: "Long-Term (1-3 Years)",
+          action: "BUY",
+          cmp: 1345.00,
+          buy_zone: "1315 - 1355",
+          stop_loss: 1210.00,
+          t1: 1615.00,
+          t2: 1850.00,
+          swing_low: 1220.00,
+          atr: 42.00,
+          logic: "Tech: Bounce off rising 10-Month SMA; 20-Month SMA at ₹1210. Funda: RoA 2.3%, PEG 1.12. Flow: Top core holding across 8 Flexi-Cap funds."
+        },
+        {
+          symbol: "SUNPHARMA",
+          sector: "Specialty Pharma",
+          horizon: "Short-Term (2-3 Weeks)",
+          action: "WATCH",
+          cmp: 1812.00,
+          buy_zone: "1825 - 1840 (Trigger)",
+          stop_loss: 1748.00,
+          t1: 1975.00,
+          t2: 2050.00,
+          swing_low: 1750.00,
+          atr: 48.00,
+          logic: "Tech: Forming 3rd VCP contraction below ₹1825 pivot. Funda: US specialty margin expansion. Flow: FII cash accumulation last 4 sessions."
+        },
+        {
+          symbol: "TATAMOTORS",
+          sector: "Automobiles",
+          horizon: "Mid-Term (6-8 Months)",
+          action: "EXIT",
+          cmp: 782.00,
+          buy_zone: "Avoid / Exit",
+          stop_loss: 815.00,
+          t1: 720.00,
+          t2: 680.00,
+          swing_low: 775.00,
+          atr: 28.00,
+          logic: "Tech: Closed below 30-Week MA (₹815) with rising distribution volume. Funda: JLR margin guidance cut. Flow: FII + MF net trimming."
+        }
+      ],
+      institutional_activity: [
+        { date: "15 Dec 2026", entity: "NSE Cash Provisional (FII)", stock: "Broad Large-Cap Basket", action: "Net Inflow", value: "+₹1,068.20 Cr", source: "NSE Daily Report" },
+        { date: "15 Dec 2026", entity: "NSE Cash Provisional (DII)", stock: "Index / PSU Profit Book", action: "Net Outflow", value: "-₹2,475.95 Cr", source: "NSE Daily Report" },
+        { date: "Nov 2026 Disclosure", entity: "Parag Parikh Flexi Cap", stock: "HDFC Bank & Power Grid", action: "Rising Stake", value: "+0.42% AUM Weight", source: "SEBI Monthly Portfolio" },
+        { date: "Nov 2026 Disclosure", entity: "HDFC Flexi Cap Fund", stock: "ICICI Bank & Axis Bank", action: "Rising Stake", value: "+0.55% AUM Weight", source: "SEBI Monthly Portfolio" },
+        { date: "Nov 2026 Disclosure", entity: "Kotak Flexicap Fund", stock: "BEL & Bharat Forge", action: "Fresh Entry", value: "1.15% New Allocation", source: "SEBI Monthly Portfolio" }
+      ]
+    };
+
+    let appData = FALLBACK_DATA;
+    let rrChartInstance = null;
+    let fiiDiiChartInstance = null;
+
+    async function loadLiveFeed() {
+      const jsonUrl = localStorage.getItem("alpha_json_url") || "./daily_data.json";
+      const csvUrl = localStorage.getItem("alpha_csv_url") || "";
+      document.getElementById("cfg-json-url").value = jsonUrl;
+      document.getElementById("cfg-csv-url").value = csvUrl;
+
+      const badgeText = document.getElementById("feed-status-text");
+      const dot = document.getElementById("feed-dot");
+
+      try {
+        if (csvUrl.trim() !== "") {
+          const res = await fetch(csvUrl + (csvUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+          if (!res.ok) throw new Error("CSV fetch failed");
+          const csvText = await res.text();
+          parseGoogleSheetCSV(csvText);
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          badgeText.textContent = "Live Google Sheet Synced • " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        } else {
+          const res = await fetch(jsonUrl + "?t=" + Date.now());
+          if (!res.ok) throw new Error("JSON fetch failed");
+          appData = await res.json();
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          badgeText.textContent = "Auto-Synced: " + appData.last_updated;
+        }
+      } catch (err) {
+        appData = FALLBACK_DATA;
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        badgeText.textContent = "Preview Mode (Deploy on GitHub Pages for Auto-Sync)";
+      }
+
+      renderDashboard();
+    }
+
+    function parseGoogleSheetCSV(csvText) {
+      // Parses rows: Symbol,Sector,Horizon,Action,CMP,BuyZone,StopLoss,T1,T2,SwingLow,ATR,Logic
+      const lines = csvText.trim().split(/\r?\n/).slice(1);
+      const parsedSignals = lines.map(line => {
+        const cols = line.split(",");
+        if (cols.length < 10) return null;
+        return {
+          symbol: cols[0].trim(),
+          sector: cols[1].trim(),
+          horizon: cols[2].trim(),
+          action: cols[3].trim().toUpperCase(),
+          cmp: parseFloat(cols[4]) || 0,
+          buy_zone: cols[5].trim(),
+          stop_loss: parseFloat(cols[6]) || 0,
+          t1: parseFloat(cols[7]) || 0,
+          t2: parseFloat(cols[8]) || 0,
+          swing_low: parseFloat(cols[9]) || 0,
+          atr: parseFloat(cols[10]) || 10,
+          logic: cols.slice(11).join(",").replace(/^"|"$/g, "").trim()
+        };
+      }).filter(Boolean);
+
+      if (parsedSignals.length > 0) {
+        appData = { ...FALLBACK_DATA, signals: parsedSignals };
+      }
+    }
+
+    function renderDashboard() {
+      // Update KPIs
+      document.getElementById("kpi-date").textContent = appData.fii_dii_latest.date;
+      document.getElementById("kpi-nifty").textContent = Number(appData.nifty.close).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+      document.getElementById("kpi-nifty-regime").textContent = appData.nifty.regime;
+
+      const fiiVal = Number(appData.fii_dii_latest.fii_net);
+      const fiiEl = document.getElementById("kpi-fii");
+      fiiEl.textContent = (fiiVal >= 0 ? "+₹" : "-₹") + Math.abs(fiiVal).toLocaleString("en-IN", { minimumFractionDigits: 2 }) + " Cr";
+      fiiEl.className = "text-2xl font-bold mt-1 " + (fiiVal >= 0 ? "text-emerald-400" : "text-rose-400");
+      document.getElementById("kpi-fii-5d").textContent = "5-Day Net: " + (appData.fii_dii_latest.fii_5d >= 0 ? "+₹" : "-₹") + Math.abs(appData.fii_dii_latest.fii_5d).toLocaleString("en-IN") + " Cr";
+
+      const diiVal = Number(appData.fii_dii_latest.dii_net);
+      const diiEl = document.getElementById("kpi-dii");
+      diiEl.textContent = (diiVal >= 0 ? "+₹" : "-₹") + Math.abs(diiVal).toLocaleString("en-IN", { minimumFractionDigits: 2 }) + " Cr";
+      diiEl.className = "text-2xl font-bold mt-1 " + (diiVal >= 0 ? "text-emerald-400" : "text-rose-400");
+      document.getElementById("kpi-dii-5d").textContent = "5-Day Net: " + (appData.fii_dii_latest.dii_5d >= 0 ? "+₹" : "-₹") + Math.abs(appData.fii_dii_latest.dii_5d).toLocaleString("en-IN") + " Cr";
+
+      document.getElementById("kpi-regime").textContent = appData.fii_dii_latest.regime_label;
+      document.getElementById("kpi-sizing").textContent = appData.fii_dii_latest.sizing_note;
+
+      renderSignals();
+      renderInstitutionalTable();
+      renderFiiDiiChart();
+      recalcTrade();
+    }
+
+    function renderSignals() {
+      const hFilter = document.getElementById("filter-horizon").value;
+      const aFilter = document.getElementById("filter-action").value;
+      const tbody = document.getElementById("signals-tbody");
+
+      const filtered = appData.signals.filter(s => {
+        const matchH = hFilter === "ALL" || s.horizon === hFilter;
+        const matchA = aFilter === "ALL" || s.action === aFilter;
+        return matchH && matchA;
+      });
+
+      tbody.innerHTML = filtered.map(s => {
+        const badgeClass = s.action === "BUY" ? "badge-buy" : (s.action === "WATCH" ? "badge-watch" : "badge-exit");
+        const slPct = (((s.stop_loss - s.cmp) / s.cmp) * 100).toFixed(1);
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-white text-sm">${s.symbol}</div>
+              <div class="text-slate-400">${s.sector}</div>
+            </td>
+            <td class="py-3.5 px-3 text-slate-300 font-medium">${s.horizon}</td>
+            <td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full font-bold ${badgeClass}">${s.action}</span></td>
+            <td class="py-3.5 px-3 font-semibold text-white">₹${Number(s.cmp).toLocaleString("en-IN")}</td>
+            <td class="py-3.5 px-3 text-slate-200">${s.buy_zone}</td>
+            <td class="py-3.5 px-3 font-semibold text-rose-400">₹${Number(s.stop_loss).toLocaleString("en-IN")} <span class="text-[11px] text-slate-500">(${slPct}%)</span></td>
+            <td class="py-3.5 px-3 font-semibold text-emerald-400">₹${Number(s.t1).toLocaleString("en-IN")} / ₹${Number(s.t2).toLocaleString("en-IN")}</td>
+            <td class="py-3.5 px-4 text-slate-300 max-w-xs leading-relaxed">${s.logic}</td>
+            <td class="py-3.5 px-3">
+              <button onclick="loadIntoPlanner('${s.symbol}', ${s.cmp}, ${s.swing_low}, ${s.atr}, '${s.horizon}')" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-emerald-600 text-white font-semibold transition">
+                Size Trade &rarr;
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderInstitutionalTable() {
+      const tbody = document.getElementById("inst-tbody");
+      tbody.innerHTML = appData.institutional_activity.map(item => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="py-2.5 px-3 text-slate-400">${item.date}</td>
+          <td class="py-2.5 px-3 font-semibold text-white">${item.entity}</td>
+          <td class="py-2.5 px-3 text-slate-200">${item.stock}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300">${item.action}</span></td>
+          <td class="py-2.5 px-3 font-semibold text-white">${item.value}</td>
+          <td class="py-2.5 px-3 text-slate-400">${item.source}</td>
+        </tr>
+      `).join("");
+    }
+
+    function loadIntoPlanner(symbol, cmp, swing, atr, horizon) {
+      document.getElementById("calc-symbol").value = symbol;
+      document.getElementById("calc-entry").value = cmp;
+      document.getElementById("calc-swing").value = swing || (cmp * 0.95).toFixed(2);
+      document.getElementById("calc-atr").value = atr || (cmp * 0.03).toFixed(2);
+      const hSel = document.getElementById("calc-horizon");
+      if (horizon.includes("Short")) hSel.value = "short";
+      else if (horizon.includes("Mid")) hSel.value = "mid";
+      else hSel.value = "long";
+
+      switchTab("planner");
+      recalcTrade();
+    }
+
+    function recalcTrade() {
+      const symbol = document.getElementById("calc-symbol").value.toUpperCase() || "STOCK";
+      const capital = parseFloat(document.getElementById("calc-capital").value) || 500000;
+      const riskPct = parseFloat(document.getElementById("calc-risk-pct").value) || 1.0;
+      const entry = parseFloat(document.getElementById("calc-entry").value) || 100;
+      const swing = parseFloat(document.getElementById("calc-swing").value) || 95;
+      const atr = parseFloat(document.getElementById("calc-atr").value) || 3;
+      const mode = document.getElementById("calc-horizon").value;
+
+      let atrMult = 1.5, maxCapPct = 0.06, trailText = "21-Day EMA closing basis";
+      if (mode === "mid") { atrMult = 2.2; maxCapPct = 0.10; trailText = "30-Week Moving Average (weekly close)"; }
+      if (mode === "long") { atrMult = 3.0; maxCapPct = 0.15; trailText = "20-Month Simple Moving Average"; }
+
+      const atrStop = entry - atrMult * atr;
+      const hardCapStop = entry * (1 - maxCapPct);
+      const rawStop = Math.max(swing, atrStop);
+      const exactSL = Math.max(rawStop, hardCapStop);
+
+      const riskPerShare = Math.max(entry - exactSL, entry * 0.01);
+      const maxRiskRupees = capital * (riskPct / 100);
+      const qty = Math.max(1, Math.floor(maxRiskRupees / riskPerShare));
+      const deployed = qty * entry;
+
+      const t1 = entry + 2 * riskPerShare;
+      const t2 = entry + 3 * riskPerShare;
+      const t1Profit = (t1 - entry) * qty;
+      const t2Profit = (t2 - entry) * qty;
+      const slPct = (((exactSL - entry) / entry) * 100).toFixed(2);
+
+      document.getElementById("out-symbol").textContent = symbol;
+      document.getElementById("out-sl").textContent = "₹" + exactSL.toFixed(2);
+      document.getElementById("out-sl-pct").textContent = slPct + "% from entry";
+      document.getElementById("out-qty").textContent = qty.toLocaleString("en-IN") + " Shares";
+      document.getElementById("out-capital-used").textContent = "₹" + Math.round(deployed).toLocaleString("en-IN") + " deployed";
+      document.getElementById("out-t1").textContent = "₹" + t1.toFixed(2);
+      document.getElementById("out-t1-pnl").textContent = "+₹" + Math.round(t1Profit).toLocaleString("en-IN") + " (+" + (((t1 - entry)/entry)*100).toFixed(1) + "%)";
+      document.getElementById("out-t2").textContent = "₹" + t2.toFixed(2);
+      document.getElementById("out-t2-pnl").textContent = "+₹" + Math.round(t2Profit).toLocaleString("en-IN") + " (+" + (((t2 - entry)/entry)*100).toFixed(1) + "%)";
+      document.getElementById("out-breakeven").textContent = "₹" + entry.toFixed(2);
+      document.getElementById("out-trail-rule").textContent = trailText;
+      document.getElementById("out-max-loss").textContent = "₹" + Math.round(qty * riskPerShare).toLocaleString("en-IN");
+
+      renderRRChart(exactSL, entry, t1, t2);
+    }
+
+    function renderRRChart(sl, entry, t1, t2) {
+      const ctx = document.getElementById("rrChart").getContext("2d");
+      if (rrChartInstance) rrChartInstance.destroy();
+      rrChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Stop-Loss (Exit)", "Entry Price", "Target 1 (1:2 R:R)", "Target 2 (1:3 R:R)"],
+          datasets: [{
+            label: "Price Level (₹)",
+            data: [sl, entry, t1, t2],
+            backgroundColor: ["#f43f5e", "#64748b", "#10b981", "#34d399"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { min: Math.floor(sl * 0.96), grid: { color: "#1e293b" }, ticks: { color: "#94a3b8" } },
+            y: { grid: { display: false }, ticks: { color: "#e2e8f0" } }
+          }
+        }
+      });
+    }
+
+    function renderFiiDiiChart() {
+      const ctx = document.getElementById("fiiDiiChart").getContext("2d");
+      if (fiiDiiChartInstance) fiiDiiChartInstance.destroy();
+      const hist = appData.fii_dii_history || [];
+      fiiDiiChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: hist.map(d => d.date),
+          datasets: [
+            { label: "FII Net (₹ Cr)", data: hist.map(d => d.fii), backgroundColor: "#38bdf8", borderRadius: 4 },
+            { label: "DII Net (₹ Cr)", data: hist.map(d => d.dii), backgroundColor: "#10b981", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#94a3b8" } },
+            y: { grid: { color: "#1e293b" }, ticks: { color: "#94a3b8" } }
+          }
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      ["signals", "planner", "fiidii", "rules"].forEach(t => {
+        document.getElementById("view-" + t).classList.add("hidden");
+        const btn = document.getElementById("tab-" + t);
+        btn.className = "tab-btn px-3.5 py-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-slate-800";
+      });
+      document.getElementById("view-" + tabName).classList.remove("hidden");
+      document.getElementById("tab-" + tabName).className = "tab-btn px-3.5 py-2 rounded-lg bg-emerald-600 text-white";
+    }
+
+    function openConfigModal() { document.getElementById("config-modal").classList.remove("hidden"); }
+    function closeConfigModal() { document.getElementById("config-modal").classList.add("hidden"); }
+    function saveFeedConfig() {
+      localStorage.setItem("alpha_json_url", document.getElementById("cfg-json-url").value.trim());
+      localStorage.setItem("alpha_csv_url", document.getElementById("cfg-csv-url").value.trim());
+      closeConfigModal();
+      loadLiveFeed();
+    }
+
+    window.addEventListener("DOMContentLoaded", loadLiveFeed);
+  </script>
+</body>
+</html>
