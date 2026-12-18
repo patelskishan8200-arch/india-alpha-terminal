@@ -1,5 +1,5 @@
 {
-  "last_updated": "18 Dec 2026, 03:44 PM IST",
+  "last_updated": "18 Dec 2026, 07:17 PM IST",
   "universe_scanned": 500,
   "signals_returned": 292,
   "nifty": {
@@ -1026,7 +1026,7 @@
       "t2": 380.51,
       "swing_low": 398.35,
       "atr": 8.74,
-      "logic": "EMA21 \u20b9413.1, DMA50 \u20b9425.2, RSI 30.8, Vol 1.13x."
+      "logic": "EMA21 \u20b9413.1, DMA50 \u20b9425.2, RSI 30.8, Vol 1.06x."
     },
     {
       "symbol": "CREDITACC",
@@ -1250,7 +1250,7 @@
       "t2": 1013.07,
       "swing_low": 1062.4,
       "atr": 23.97,
-      "logic": "EMA21 \u20b91108.3, DMA50 \u20b91102.8, RSI 32.1, Vol 0.77x."
+      "logic": "EMA21 \u20b91108.3, DMA50 \u20b91102.8, RSI 32.1, Vol 0.69x."
     },
     {
       "symbol": "HBLENGINE",
@@ -1964,7 +1964,7 @@
       "t2": 67.88,
       "swing_low": 71.67,
       "atr": 1.76,
-      "logic": "EMA21 \u20b974.5, DMA50 \u20b975.0, RSI 18.9, Vol 0.69x."
+      "logic": "EMA21 \u20b974.5, DMA50 \u20b975.0, RSI 18.9, Vol 0.64x."
     },
     {
       "symbol": "NCC",
@@ -2300,7 +2300,7 @@
       "t2": 6926.02,
       "swing_low": 7270.0,
       "atr": 164.39,
-      "logic": "EMA21 \u20b97502.7, DMA50 \u20b97732.1, RSI 37.8, Vol 0.78x."
+      "logic": "EMA21 \u20b97502.7, DMA50 \u20b97732.1, RSI 37.8, Vol 0.67x."
     },
     {
       "symbol": "PREMIERENE",
@@ -2370,7 +2370,7 @@
       "t2": 272.04,
       "swing_low": 276.35,
       "atr": 5.78,
-      "logic": "EMA21 \u20b9290.9, DMA50 \u20b9294.9, RSI 21.5, Vol 0.92x."
+      "logic": "EMA21 \u20b9290.9, DMA50 \u20b9294.9, RSI 21.5, Vol 0.72x."
     },
     {
       "symbol": "REDINGTON",
@@ -2762,7 +2762,7 @@
       "t2": 1968.04,
       "swing_low": 2081.4,
       "atr": 55.59,
-      "logic": "EMA21 \u20b92190.5, DMA50 \u20b92204.6, RSI 16.0, Vol 1.52x."
+      "logic": "EMA21 \u20b92190.5, DMA50 \u20b92204.6, RSI 16.0, Vol 1.35x."
     },
     {
       "symbol": "TITAGARH",
@@ -3294,7 +3294,7 @@
       "t2": 3081.9,
       "swing_low": 2512.7,
       "atr": 50.96,
-      "logic": "EMA21 \u20b92565.4, DMA50 \u20b92475.6, RSI 48.5, Vol 1.39x."
+      "logic": "EMA21 \u20b92565.4, DMA50 \u20b92475.6, RSI 48.5, Vol 1.12x."
     },
     {
       "symbol": "ASTERDM",
@@ -3630,7 +3630,7 @@
       "t2": 2131.13,
       "swing_low": 1696.0,
       "atr": 47.94,
-      "logic": "EMA21 \u20b91734.5, DMA50 \u20b91654.6, RSI 55.2, Vol 0.79x."
+      "logic": "EMA21 \u20b91734.5, DMA50 \u20b91654.6, RSI 55.2, Vol 0.65x."
     },
     {
       "symbol": "BOSCHLTD",
