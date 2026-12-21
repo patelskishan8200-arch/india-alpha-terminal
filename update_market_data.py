@@ -1,28 +1,30 @@
 import json
+import os
 import time
 from datetime import datetime, timezone, timedelta
+from io import StringIO
 import pandas as pd
+import requests
 import yfinance as yf
 
 IST = timezone(timedelta(hours=5, minutes=30))
 NSE_NIFTY500_CSV = "https://archives.nseindia.com/content/indices/ind_nifty500list.csv"
+HISTORY_FILE = "trade_history.json"
+DAILY_FILE = "daily_data.json"
 
 FALLBACK_SYMBOLS = [
     "RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "SBIN", "INFY",
-    "LICI", "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI",
-    "SUNPHARMA", "AXISBANK", "KOTAKBANK", "TITAN", "M&M", "ULTRACEMCO",
-    "NTPC", "WIPRO", "POWERGRID", "ONGC", "ADANIENT", "ADANIPORTS", "COALINDIA",
-    "TATASTEEL", "JSWSTEEL", "HINDALCO", "TRENT", "BEL", "HAL", "BPCL", "IOCL"
+    "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI", "SUNPHARMA",
+    "AXISBANK", "KOTAKBANK", "TITAN", "M&M", "ULTRACEMCO", "NTPC", "WIPRO",
+    "POWERGRID", "ONGC", "ADANIENT", "ADANIPORTS", "COALINDIA", "TATASTEEL",
+    "JSWSTEEL", "HINDALCO", "TRENT", "BEL", "HAL", "BPCL"
 ]
 
 
 def get_nifty500_symbols():
-    headers = {"User-Agent": "Mozilla/5.0"}
     try:
-        import requests
-        resp = requests.get(NSE_NIFTY500_CSV, headers=headers, timeout=15)
+        resp = requests.get(NSE_NIFTY500_CSV, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
         resp.raise_for_status()
-        from io import StringIO
         df = pd.read_csv(StringIO(resp.text))
         col = "Symbol" if "Symbol" in df.columns else df.columns[2]
         symbols = [str(s).strip().upper() for s in df[col].dropna().unique()]
@@ -70,10 +72,12 @@ def extract_ticker_df(batch_df, ns_symbol, is_single):
     return pd.DataFrame()
 
 
-def evaluate_df(df, symbol):
+def evaluate_df(df, symbol, risk_on):
     if df.empty or len(df) < 60:
         return None
     close = float(df["Close"].iloc[-1])
+    high_today = float(df["High"].iloc[-1])
+    low_today = float(df["Low"].iloc[-1])
     ema21 = float(df["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
     sma50 = float(df["Close"].rolling(50).mean().iloc[-1])
     atr = compute_atr(df, 14)
@@ -83,23 +87,28 @@ def evaluate_df(df, symbol):
     vol_mean = float(df["Volume"].iloc[-20:].mean())
     vol_ratio = float(df["Volume"].iloc[-1] / vol_mean) if vol_mean > 0 else 1.0
 
+    # Stricter breakout filter to reduce stop-loss whipsaws:
+    # 1) Nifty 50 above 200-DMA (risk_on)
+    # 2) Volume >= 1.5x 20-day average
+    # 3) RSI 55-68 (avoid overextended spikes)
+    # 4) Wider 2.0x ATR stop-loss below swing low
     if close < sma50 and rsi < 45:
         action = "EXIT"
         stop_loss = round(sma50, 2)
         t1 = round(max(close - 1.5 * atr, 0.0), 2)
         t2 = round(max(close - 2.5 * atr, 0.0), 2)
         buy_zone = "Avoid / Exit"
-    elif close >= pivot_high * 0.995 and close > ema21 and 55 <= rsi <= 75:
+    elif risk_on and close >= pivot_high * 0.995 and close > ema21 and 55 <= rsi <= 68 and vol_ratio >= 1.5:
         action = "BUY"
-        stop_loss = round(max(swing_low, close - 1.5 * atr, close * 0.94), 2)
-        risk = max(close - stop_loss, close * 0.015)
+        stop_loss = round(min(swing_low, close - 2.0 * atr), 2)
+        risk = max(close - stop_loss, close * 0.02)
         t1 = round(close + 2 * risk, 2)
         t2 = round(close + 3 * risk, 2)
         buy_zone = f"{round(close * 0.99, 1)} - {round(close * 1.01, 1)}"
     else:
         action = "WATCH"
-        stop_loss = round(max(swing_low, close - 1.5 * atr, close * 0.94), 2)
-        risk = max(pivot_high - stop_loss, pivot_high * 0.015)
+        stop_loss = round(min(swing_low, close - 2.0 * atr), 2)
+        risk = max(pivot_high - stop_loss, pivot_high * 0.02)
         t1 = round(pivot_high + 2 * risk, 2)
         t2 = round(pivot_high + 3 * risk, 2)
         buy_zone = f"Trigger > ₹{round(pivot_high, 1)}"
@@ -111,6 +120,8 @@ def evaluate_df(df, symbol):
         "horizon": horizon,
         "action": action,
         "cmp": round(close, 2),
+        "high_today": round(high_today, 2),
+        "low_today": round(low_today, 2),
         "buy_zone": buy_zone,
         "stop_loss": stop_loss,
         "t1": t1,
@@ -121,30 +132,100 @@ def evaluate_df(df, symbol):
     }
 
 
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"summary": {}, "trades": []}
+
+
+def update_trade_history(history, latest_map, new_signals, now_ist):
+    today_str = now_ist.strftime("%Y-%m-%d")
+    trades = history.get("trades", [])
+
+    # 1. Settle existing OPEN trades against latest High / Low
+    for t in trades:
+        if t.get("status") == "OPEN" and t["symbol"] in latest_map:
+            row = latest_map[t["symbol"]]
+            if row["low_today"] <= t["stop_loss"]:
+                t["status"] = "SL_HIT"
+                t["exit_date"] = today_str
+                t["exit_price"] = t["stop_loss"]
+            elif row["high_today"] >= t["t2"]:
+                t["status"] = "T2_HIT"
+                t["exit_date"] = today_str
+                t["exit_price"] = t["t2"]
+            elif row["high_today"] >= t["t1"]:
+                t["status"] = "T1_HIT"
+                t["exit_date"] = today_str
+                t["exit_price"] = t["t1"]
+
+    # 2. Log new BUY signals not already OPEN
+    open_symbols = {t["symbol"] for t in trades if t.get("status") == "OPEN"}
+    for sig in new_signals:
+        if sig["action"] == "BUY" and sig["symbol"] not in open_symbols:
+            trades.append({
+                "symbol": sig["symbol"],
+                "entry_date": today_str,
+                "entry_price": sig["cmp"],
+                "stop_loss": sig["stop_loss"],
+                "t1": sig["t1"],
+                "t2": sig["t2"],
+                "status": "OPEN",
+                "exit_date": None,
+                "exit_price": None
+            })
+            open_symbols.add(sig["symbol"])
+
+    total = len(trades)
+    t1_hits = sum(1 for t in trades if t.get("status") == "T1_HIT")
+    t2_hits = sum(1 for t in trades if t.get("status") == "T2_HIT")
+    sl_hits = sum(1 for t in trades if t.get("status") == "SL_HIT")
+    open_cnt = sum(1 for t in trades if t.get("status") == "OPEN")
+    closed = t1_hits + t2_hits + sl_hits
+    win_rate = round(((t1_hits + t2_hits) / closed) * 100, 1) if closed > 0 else 0.0
+
+    updated = {
+        "last_updated": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
+        "summary": {
+            "total_signals": total,
+            "open_count": open_cnt,
+            "t1_hits": t1_hits,
+            "t2_hits": t2_hits,
+            "sl_hits": sl_hits,
+            "win_rate_pct": win_rate
+        },
+        "trades": trades
+    }
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(updated, f, indent=2)
+    return updated["summary"]
+
+
 def main():
     now_ist = datetime.now(IST)
     symbols = get_nifty500_symbols()
 
-    # Index benchmark
     nifty_df = yf.download("^NSEI", period="1y", interval="1d", progress=False)
     if isinstance(nifty_df.columns, pd.MultiIndex):
         nifty_df.columns = nifty_df.columns.get_level_values(0)
     nifty_df = nifty_df.dropna()
     nifty_close = round(float(nifty_df["Close"].iloc[-1]), 2)
     nifty_200 = float(nifty_df["Close"].rolling(200).mean().iloc[-1])
-    nifty_regime = (
-        "Above 200-DMA • Risk-On Regime"
-        if nifty_close >= nifty_200
-        else "Below 200-DMA • Defensive Regime"
-    )
+    risk_on = nifty_close >= nifty_200
+    nifty_regime = "Above 200-DMA • Risk-On Regime" if risk_on else "Below 200-DMA • Defensive Regime"
 
     try:
-        with open("daily_data.json", "r", encoding="utf-8") as f:
+        with open(DAILY_FILE, "r", encoding="utf-8") as f:
             existing = json.load(f)
     except Exception:
         existing = {}
 
     signals = []
+    latest_map = {}
     for batch in chunked(symbols, size=60):
         ns_batch = [f"{s}.NS" for s in batch]
         try:
@@ -157,41 +238,45 @@ def main():
                 progress=False,
             )
         except Exception as exc:
-            print(f"Batch download error ({batch[0]}..): {exc}")
+            print(f"Batch error: {exc}")
             time.sleep(3)
             continue
 
         is_single = len(ns_batch) == 1
         for sym, ns_sym in zip(batch, ns_batch):
             sub_df = extract_ticker_df(batch_df, ns_sym, is_single)
-            res = evaluate_df(sub_df, sym)
+            res = evaluate_df(sub_df, sym, risk_on)
             if res:
+                latest_map[sym] = {"high_today": res["high_today"], "low_today": res["low_today"]}
+                res.pop("high_today", None)
+                res.pop("low_today", None)
                 signals.append(res)
 
         time.sleep(2)
 
+    history = load_history()
+    history_summary = update_trade_history(history, latest_map, signals, now_ist)
+
     order = {"BUY": 0, "EXIT": 1, "WATCH": 2}
     signals.sort(key=lambda x: (order.get(x["action"], 3), x["symbol"]))
-
-    # Keep all BUY/EXIT signals and cap WATCH so JSON stays lightweight on mobile
     actionable = [s for s in signals if s["action"] in ("BUY", "EXIT")]
     watch_capped = [s for s in signals if s["action"] == "WATCH"][:80]
-    compact_signals = actionable + watch_capped
 
     payload = {
         "last_updated": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
         "universe_scanned": len(symbols),
-        "signals_returned": len(compact_signals),
+        "signals_returned": len(actionable) + len(watch_capped),
+        "trade_history_summary": history_summary,
         "nifty": {"close": nifty_close, "regime": nifty_regime},
         "fii_dii_latest": existing.get("fii_dii_latest", {}),
         "fii_dii_history": existing.get("fii_dii_history", []),
-        "signals": compact_signals,
+        "signals": actionable + watch_capped,
         "institutional_activity": existing.get("institutional_activity", []),
     }
 
-    with open("daily_data.json", "w", encoding="utf-8") as f:
+    with open(DAILY_FILE, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    print(f"Scanned {len(symbols)} symbols; wrote {len(compact_signals)} signals.")
+    print(f"Updated {len(payload['signals'])} signals and settled trade history.")
 
 
 if __name__ == "__main__":
