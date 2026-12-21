@@ -1,0 +1,35 @@
+{
+  "last_updated": "21 Dec 2026, 07:40 PM IST",
+  "summary": {
+    "total_signals": 2,
+    "open_count": 2,
+    "t1_hits": 0,
+    "t2_hits": 0,
+    "sl_hits": 0,
+    "win_rate_pct": 0.0
+  },
+  "trades": [
+    {
+      "symbol": "CROMPTON",
+      "entry_date": "2026-12-21",
+      "entry_price": 226.5,
+      "stop_loss": 190.4,
+      "t1": 298.7,
+      "t2": 334.8,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "ENGINERSIN",
+      "entry_date": "2026-12-21",
+      "entry_price": 325.65,
+      "stop_loss": 295.55,
+      "t1": 385.85,
+      "t2": 415.95,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    }
+  ]
+}
