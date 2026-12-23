@@ -1,11 +1,11 @@
 {
-  "last_updated": "23 Dec 2026, 12:59 PM IST",
+  "last_updated": "23 Dec 2026, 02:08 PM IST",
   "summary": {
-    "total_signals": 6,
-    "open_count": 5,
+    "total_signals": 8,
+    "open_count": 6,
     "t1_hits": 0,
     "t2_hits": 0,
-    "sl_hits": 1,
+    "sl_hits": 2,
     "win_rate_pct": 0.0
   },
   "trades": [
@@ -71,6 +71,28 @@
       "stop_loss": 406.15,
       "t1": 648.55,
       "t2": 729.35,
+      "status": "SL_HIT",
+      "exit_date": "2026-12-23",
+      "exit_price": 406.15
+    },
+    {
+      "symbol": "JBMA",
+      "entry_date": "2026-12-23",
+      "entry_price": 492.45,
+      "stop_loss": 406.15,
+      "t1": 665.05,
+      "t2": 751.35,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "OLECTRA",
+      "entry_date": "2026-12-23",
+      "entry_price": 1055.45,
+      "stop_loss": 890.0,
+      "t1": 1386.35,
+      "t2": 1551.8,
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
