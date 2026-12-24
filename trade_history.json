@@ -1,8 +1,8 @@
 {
-  "last_updated": "23 Dec 2026, 07:37 PM IST",
+  "last_updated": "24 Dec 2026, 10:07 AM IST",
   "summary": {
-    "total_signals": 11,
-    "open_count": 6,
+    "total_signals": 13,
+    "open_count": 8,
     "t1_hits": 0,
     "t2_hits": 0,
     "sl_hits": 5,
@@ -126,6 +126,28 @@
       "stop_loss": 406.15,
       "t1": 665.05,
       "t2": 751.35,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "GMDCLTD",
+      "entry_date": "2026-12-24",
+      "entry_price": 466.65,
+      "stop_loss": 415.35,
+      "t1": 569.25,
+      "t2": 620.55,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "JUBLINGREA",
+      "entry_date": "2026-12-24",
+      "entry_price": 670.2,
+      "stop_loss": 556.25,
+      "t1": 898.1,
+      "t2": 1012.05,
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
