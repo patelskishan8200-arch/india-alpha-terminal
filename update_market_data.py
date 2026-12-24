@@ -1,283 +1,52 @@
-import json
-import os
-import time
-from datetime import datetime, timezone, timedelta
-from io import StringIO
-import pandas as pd
-import requests
-import yfinance as yf
+prev_close = float(df["Close"].iloc[-2])
+    day_change_pct = ((close - prev_close) / prev_close) * 100
+    dist_from_pivot_pct = ((close - pivot_high) / pivot_high) * 100
+    dist_from_ema21_pct = ((close - ema21) / ema21) * 100
 
-IST = timezone(timedelta(hours=5, minutes=30))
-NSE_NIFTY500_CSV = "https://archives.nseindia.com/content/indices/ind_nifty500list.csv"
-HISTORY_FILE = "trade_history.json"
-DAILY_FILE = "daily_data.json"
+    # 1. Early / Fresh Breakout (NOT already extended)
+    is_fresh_breakout = (
+        risk_on
+        and 0.0 <= dist_from_pivot_pct <= 2.5    # Within 2.5% above 15-day high
+        and dist_from_ema21_pct <= 5.0           # Not stretched far from EMA21
+        and day_change_pct <= 4.0                # Did not already spike >4% today
+        and close > ema21
+        and 52 <= rsi <= 66
+        and vol_ratio >= 1.5
+    )
 
-FALLBACK_SYMBOLS = [
-    "RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "BHARTIARTL", "SBIN", "INFY",
-    "ITC", "HINDUNILVR", "LT", "BAJFINANCE", "HCLTECH", "MARUTI", "SUNPHARMA",
-    "AXISBANK", "KOTAKBANK", "TITAN", "M&M", "ULTRACEMCO", "NTPC", "WIPRO",
-    "POWERGRID", "ONGC", "ADANIENT", "ADANIPORTS", "COALINDIA", "TATASTEEL",
-    "JSWSTEEL", "HINDALCO", "TRENT", "BEL", "HAL", "BPCL"
-]
+    # 2. Pre-Breakout Setup (Alert BEFORE the big candle)
+    is_pre_breakout = (
+        risk_on
+        and -2.0 <= dist_from_pivot_pct < 0.0    # Coiling just below resistance
+        and ema21 > sma50
+        and 50 <= rsi <= 64
+        and vol_ratio >= 1.2
+    )
 
-
-def get_nifty500_symbols():
-    try:
-        resp = requests.get(NSE_NIFTY500_CSV, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-        resp.raise_for_status()
-        df = pd.read_csv(StringIO(resp.text))
-        col = "Symbol" if "Symbol" in df.columns else df.columns[2]
-        symbols = [str(s).strip().upper() for s in df[col].dropna().unique()]
-        symbols = [s for s in symbols if s and s != "SYMBOL"]
-        if len(symbols) >= 100:
-            return symbols
-    except Exception as exc:
-        print(f"NSE CSV fallback triggered: {exc}")
-    return FALLBACK_SYMBOLS
-
-
-def chunked(seq, size=60):
-    for i in range(0, len(seq), size):
-        yield seq[i:i + size]
-
-
-def compute_atr(df, period=14):
-    high_low = df["High"] - df["Low"]
-    high_close = (df["High"] - df["Close"].shift()).abs()
-    low_close = (df["Low"] - df["Close"].shift()).abs()
-    tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
-    return float(tr.rolling(period).mean().iloc[-1])
-
-
-def compute_rsi(series, period=14):
-    delta = series.diff()
-    gain = delta.clip(lower=0).rolling(period).mean()
-    loss = (-delta.clip(upper=0)).rolling(period).mean()
-    rs = gain / loss.replace(0, 1e-9)
-    return float(100 - (100 / (1 + rs.iloc[-1])))
-
-
-def extract_ticker_df(batch_df, ns_symbol, is_single):
-    if batch_df is None or batch_df.empty:
-        return pd.DataFrame()
-    if is_single:
-        return batch_df.dropna()
-    if isinstance(batch_df.columns, pd.MultiIndex):
-        lvl0 = batch_df.columns.get_level_values(0)
-        if ns_symbol in lvl0:
-            return batch_df[ns_symbol].dropna()
-        lvl1 = batch_df.columns.get_level_values(1)
-        if ns_symbol in lvl1:
-            return batch_df.xs(ns_symbol, axis=1, level=1).dropna()
-    return pd.DataFrame()
-
-
-def evaluate_df(df, symbol, risk_on):
-    if df.empty or len(df) < 60:
-        return None
-    close = float(df["Close"].iloc[-1])
-    high_today = float(df["High"].iloc[-1])
-    low_today = float(df["Low"].iloc[-1])
-    ema21 = float(df["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
-    sma50 = float(df["Close"].rolling(50).mean().iloc[-1])
-    atr = compute_atr(df, 14)
-    rsi = compute_rsi(df["Close"], 14)
-    swing_low = float(df["Low"].iloc[-10:].min())
-    pivot_high = float(df["High"].iloc[-15:-1].max())
-    vol_mean = float(df["Volume"].iloc[-20:].mean())
-    vol_ratio = float(df["Volume"].iloc[-1] / vol_mean) if vol_mean > 0 else 1.0
-
-    # Stricter breakout filter to reduce stop-loss whipsaws:
-    # 1) Nifty 50 above 200-DMA (risk_on)
-    # 2) Volume >= 1.5x 20-day average
-    # 3) RSI 55-68 (avoid overextended spikes)
-    # 4) Wider 2.0x ATR stop-loss below swing low
     if close < sma50 and rsi < 45:
         action = "EXIT"
         stop_loss = round(sma50, 2)
         t1 = round(max(close - 1.5 * atr, 0.0), 2)
         t2 = round(max(close - 2.5 * atr, 0.0), 2)
         buy_zone = "Avoid / Exit"
-    elif risk_on and close >= pivot_high * 0.995 and close > ema21 and 55 <= rsi <= 68 and vol_ratio >= 1.5:
+    elif is_fresh_breakout:
         action = "BUY"
         stop_loss = round(min(swing_low, close - 2.0 * atr), 2)
         risk = max(close - stop_loss, close * 0.02)
         t1 = round(close + 2 * risk, 2)
         t2 = round(close + 3 * risk, 2)
-        buy_zone = f"{round(close * 0.99, 1)} - {round(close * 1.01, 1)}"
+        buy_zone = f"₹{round(pivot_high, 1)} - ₹{round(pivot_high * 1.025, 1)}"
+    elif is_pre_breakout:
+        action = "PRE-BREAKOUT"
+        stop_loss = round(min(swing_low, close - 2.0 * atr), 2)
+        risk = max(pivot_high - stop_loss, pivot_high * 0.02)
+        t1 = round(pivot_high + 2 * risk, 2)
+        t2 = round(pivot_high + 3 * risk, 2)
+        buy_zone = f"Trigger > ₹{round(pivot_high, 1)}"
     else:
         action = "WATCH"
         stop_loss = round(min(swing_low, close - 2.0 * atr), 2)
         risk = max(pivot_high - stop_loss, pivot_high * 0.02)
         t1 = round(pivot_high + 2 * risk, 2)
         t2 = round(pivot_high + 3 * risk, 2)
-        buy_zone = f"Trigger > ₹{round(pivot_high, 1)}"
-
-    horizon = "Short-Term (2-3 Weeks)" if action == "BUY" else "Mid-Term (6-8 Months)"
-    return {
-        "symbol": symbol,
-        "sector": "Nifty 500",
-        "horizon": horizon,
-        "action": action,
-        "cmp": round(close, 2),
-        "high_today": round(high_today, 2),
-        "low_today": round(low_today, 2),
-        "buy_zone": buy_zone,
-        "stop_loss": stop_loss,
-        "t1": t1,
-        "t2": t2,
-        "swing_low": round(swing_low, 2),
-        "atr": round(atr, 2),
-        "logic": f"EMA21 ₹{round(ema21,1)}, DMA50 ₹{round(sma50,1)}, RSI {round(rsi,1)}, Vol {round(vol_ratio,2)}x."
-    }
-
-
-def load_history():
-    if os.path.exists(HISTORY_FILE):
-        try:
-            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"summary": {}, "trades": []}
-
-
-def update_trade_history(history, latest_map, new_signals, now_ist):
-    today_str = now_ist.strftime("%Y-%m-%d")
-    trades = history.get("trades", [])
-
-    # 1. Settle existing OPEN trades against latest High / Low
-    for t in trades:
-        if t.get("status") == "OPEN" and t["symbol"] in latest_map:
-            row = latest_map[t["symbol"]]
-            if row["low_today"] <= t["stop_loss"]:
-                t["status"] = "SL_HIT"
-                t["exit_date"] = today_str
-                t["exit_price"] = t["stop_loss"]
-            elif row["high_today"] >= t["t2"]:
-                t["status"] = "T2_HIT"
-                t["exit_date"] = today_str
-                t["exit_price"] = t["t2"]
-            elif row["high_today"] >= t["t1"]:
-                t["status"] = "T1_HIT"
-                t["exit_date"] = today_str
-                t["exit_price"] = t["t1"]
-
-    # 2. Log new BUY signals not already OPEN
-    open_symbols = {t["symbol"] for t in trades if t.get("status") == "OPEN"}
-    for sig in new_signals:
-        if sig["action"] == "BUY" and sig["symbol"] not in open_symbols:
-            trades.append({
-                "symbol": sig["symbol"],
-                "entry_date": today_str,
-                "entry_price": sig["cmp"],
-                "stop_loss": sig["stop_loss"],
-                "t1": sig["t1"],
-                "t2": sig["t2"],
-                "status": "OPEN",
-                "exit_date": None,
-                "exit_price": None
-            })
-            open_symbols.add(sig["symbol"])
-
-    total = len(trades)
-    t1_hits = sum(1 for t in trades if t.get("status") == "T1_HIT")
-    t2_hits = sum(1 for t in trades if t.get("status") == "T2_HIT")
-    sl_hits = sum(1 for t in trades if t.get("status") == "SL_HIT")
-    open_cnt = sum(1 for t in trades if t.get("status") == "OPEN")
-    closed = t1_hits + t2_hits + sl_hits
-    win_rate = round(((t1_hits + t2_hits) / closed) * 100, 1) if closed > 0 else 0.0
-
-    updated = {
-        "last_updated": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
-        "summary": {
-            "total_signals": total,
-            "open_count": open_cnt,
-            "t1_hits": t1_hits,
-            "t2_hits": t2_hits,
-            "sl_hits": sl_hits,
-            "win_rate_pct": win_rate
-        },
-        "trades": trades
-    }
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(updated, f, indent=2)
-    return updated["summary"]
-
-
-def main():
-    now_ist = datetime.now(IST)
-    symbols = get_nifty500_symbols()
-
-    nifty_df = yf.download("^NSEI", period="1y", interval="1d", progress=False)
-    if isinstance(nifty_df.columns, pd.MultiIndex):
-        nifty_df.columns = nifty_df.columns.get_level_values(0)
-    nifty_df = nifty_df.dropna()
-    nifty_close = round(float(nifty_df["Close"].iloc[-1]), 2)
-    nifty_200 = float(nifty_df["Close"].rolling(200).mean().iloc[-1])
-    risk_on = nifty_close >= nifty_200
-    nifty_regime = "Above 200-DMA • Risk-On Regime" if risk_on else "Below 200-DMA • Defensive Regime"
-
-    try:
-        with open(DAILY_FILE, "r", encoding="utf-8") as f:
-            existing = json.load(f)
-    except Exception:
-        existing = {}
-
-    signals = []
-    latest_map = {}
-    for batch in chunked(symbols, size=60):
-        ns_batch = [f"{s}.NS" for s in batch]
-        try:
-            batch_df = yf.download(
-                ns_batch,
-                period="1y",
-                interval="1d",
-                group_by="ticker",
-                threads=True,
-                progress=False,
-            )
-        except Exception as exc:
-            print(f"Batch error: {exc}")
-            time.sleep(3)
-            continue
-
-        is_single = len(ns_batch) == 1
-        for sym, ns_sym in zip(batch, ns_batch):
-            sub_df = extract_ticker_df(batch_df, ns_sym, is_single)
-            res = evaluate_df(sub_df, sym, risk_on)
-            if res:
-                latest_map[sym] = {"high_today": res["high_today"], "low_today": res["low_today"]}
-                res.pop("high_today", None)
-                res.pop("low_today", None)
-                signals.append(res)
-
-        time.sleep(2)
-
-    history = load_history()
-    history_summary = update_trade_history(history, latest_map, signals, now_ist)
-
-    order = {"BUY": 0, "EXIT": 1, "WATCH": 2}
-    signals.sort(key=lambda x: (order.get(x["action"], 3), x["symbol"]))
-    actionable = [s for s in signals if s["action"] in ("BUY", "EXIT")]
-    watch_capped = [s for s in signals if s["action"] == "WATCH"][:80]
-
-    payload = {
-        "last_updated": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
-        "universe_scanned": len(symbols),
-        "signals_returned": len(actionable) + len(watch_capped),
-        "trade_history_summary": history_summary,
-        "nifty": {"close": nifty_close, "regime": nifty_regime},
-        "fii_dii_latest": existing.get("fii_dii_latest", {}),
-        "fii_dii_history": existing.get("fii_dii_history", []),
-        "signals": actionable + watch_capped,
-        "institutional_activity": existing.get("institutional_activity", []),
-    }
-
-    with open(DAILY_FILE, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-    print(f"Updated {len(payload['signals'])} signals and settled trade history.")
-
-
-if __name__ == "__main__":
-    main()
+        buy_zone = f"Extended / Wait > ₹{round(pivot_high, 1)}"
