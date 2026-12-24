@@ -1,8 +1,8 @@
 {
-  "last_updated": "24 Dec 2026, 10:39 AM IST",
+  "last_updated": "24 Dec 2026, 11:33 AM IST",
   "summary": {
-    "total_signals": 13,
-    "open_count": 8,
+    "total_signals": 14,
+    "open_count": 9,
     "t1_hits": 0,
     "t2_hits": 0,
     "sl_hits": 5,
@@ -148,6 +148,17 @@
       "stop_loss": 556.25,
       "t1": 898.1,
       "t2": 1012.05,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "INOXWIND",
+      "entry_date": "2026-12-24",
+      "entry_price": 53.25,
+      "stop_loss": 47.67,
+      "t1": 64.41,
+      "t2": 69.99,
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
