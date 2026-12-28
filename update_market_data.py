@@ -212,12 +212,29 @@ def load_history():
     return {"summary": {}, "trades": []}
 
 
-def update_trade_history(history, latest_map, new_signals, now_ist):
+def update_trade_history(history, latest_map, new_signals, now_ist, cooldown_days=5):
     today_str = now_ist.strftime("%Y-%m-%d")
-    trades = history.get("trades", [])
+    today_dt = now_ist.date()
+    raw_trades = history.get("trades", [])
 
+    # 1. Deduplicate existing rows so JBMA (or any symbol) doesn't pile up identical copies
+    seen_keys = set()
+    trades = []
+    for t in raw_trades:
+        key = (
+            t.get("symbol"),
+            t.get("entry_date"),
+            t.get("entry_price"),
+            t.get("stop_loss"),
+            t.get("status"),
+        )
+        if key not in seen_keys:
+            seen_keys.add(key)
+            trades.append(t)
+
+    # 2. Settle existing OPEN trades (skip same-day settlement to avoid instant whipsaw logs)
     for t in trades:
-        if t.get("status") == "OPEN" and t["symbol"] in latest_map:
+        if t.get("status") == "OPEN" and t.get("entry_date") != today_str and t["symbol"] in latest_map:
             row = latest_map[t["symbol"]]
             if row["low_today"] <= t["stop_loss"]:
                 t["status"] = "SL_HIT"
@@ -232,11 +249,27 @@ def update_trade_history(history, latest_map, new_signals, now_ist):
                 t["exit_date"] = today_str
                 t["exit_price"] = t["t1"]
 
-    open_symbols = {t["symbol"] for t in trades if t.get("status") == "OPEN"}
+    # 3. Block re-entry if symbol is OPEN or was logged/stopped within cooldown_days
+    blocked_symbols = set()
+    for t in trades:
+        sym = t.get("symbol")
+        if not sym:
+            continue
+        if t.get("status") == "OPEN":
+            blocked_symbols.add(sym)
+            continue
+        try:
+            entry_dt = datetime.strptime(t.get("entry_date", ""), "%Y-%m-%d").date()
+            if (today_dt - entry_dt).days <= cooldown_days:
+                blocked_symbols.add(sym)
+        except Exception:
+            pass
+
     for sig in new_signals:
-        if sig["action"] == "BUY" and sig["symbol"] not in open_symbols:
+        sym = sig["symbol"]
+        if sig["action"] == "BUY" and sym not in blocked_symbols:
             trades.append({
-                "symbol": sig["symbol"],
+                "symbol": sym,
                 "entry_date": today_str,
                 "entry_price": sig["cmp"],
                 "stop_loss": sig["stop_loss"],
@@ -246,7 +279,7 @@ def update_trade_history(history, latest_map, new_signals, now_ist):
                 "exit_date": None,
                 "exit_price": None,
             })
-            open_symbols.add(sig["symbol"])
+            blocked_symbols.add(sym)
 
     total = len(trades)
     t1_hits = sum(1 for t in trades if t.get("status") == "T1_HIT")
@@ -332,7 +365,6 @@ def main():
     order = {"BUY": 0, "PRE-BREAKOUT": 1, "EXIT": 2, "WATCH": 3}
     all_rows.sort(key=lambda x: (order.get(x["action"], 3), x["symbol"]))
 
-    # Save full Nifty 500 universe for audit
     with open(ALL_FILE, "w", encoding="utf-8") as f:
         json.dump(
             {
