@@ -1,11 +1,11 @@
 {
-  "last_updated": "28 Dec 2026, 04:21 PM IST",
+  "last_updated": "28 Dec 2026, 07:14 PM IST",
   "summary": {
-    "total_signals": 14,
+    "total_signals": 12,
     "open_count": 9,
     "t1_hits": 0,
     "t2_hits": 0,
-    "sl_hits": 5,
+    "sl_hits": 3,
     "win_rate_pct": 0.0
   },
   "trades": [
@@ -96,28 +96,6 @@
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
-    },
-    {
-      "symbol": "JBMA",
-      "entry_date": "2026-12-23",
-      "entry_price": 492.45,
-      "stop_loss": 406.15,
-      "t1": 665.05,
-      "t2": 751.35,
-      "status": "SL_HIT",
-      "exit_date": "2026-12-23",
-      "exit_price": 406.15
-    },
-    {
-      "symbol": "JBMA",
-      "entry_date": "2026-12-23",
-      "entry_price": 492.45,
-      "stop_loss": 406.15,
-      "t1": 665.05,
-      "t2": 751.35,
-      "status": "SL_HIT",
-      "exit_date": "2026-12-23",
-      "exit_price": 406.15
     },
     {
       "symbol": "JBMA",
