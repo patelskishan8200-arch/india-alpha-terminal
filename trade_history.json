@@ -1,8 +1,8 @@
 {
-  "last_updated": "29 Dec 2026, 01:09 PM IST",
+  "last_updated": "29 Dec 2026, 02:09 PM IST",
   "summary": {
-    "total_signals": 12,
-    "open_count": 9,
+    "total_signals": 13,
+    "open_count": 10,
     "t1_hits": 0,
     "t2_hits": 0,
     "sl_hits": 3,
@@ -137,6 +137,17 @@
       "stop_loss": 47.67,
       "t1": 64.41,
       "t2": 69.99,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "BIRET",
+      "entry_date": "2026-12-29",
+      "entry_price": 320.56,
+      "stop_loss": 313.86,
+      "t1": 333.96,
+      "t2": 340.66,
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
