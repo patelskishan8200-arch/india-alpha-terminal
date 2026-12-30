@@ -1,8 +1,8 @@
 {
-  "last_updated": "30 Dec 2026, 04:01 PM IST",
+  "last_updated": "30 Dec 2026, 04:14 PM IST",
   "universe_loaded": 500,
   "evaluated_count": 499,
-  "signals_returned": 384,
+  "signals_returned": 382,
   "trade_history_summary": {
     "total_signals": 17,
     "open_count": 11,
@@ -57,36 +57,6 @@
     }
   ],
   "signals": [
-    {
-      "symbol": "BAJFINANCE",
-      "sector": "Nifty 500",
-      "horizon": "Short-Term (2-3 Weeks)",
-      "action": "BUY",
-      "cmp": 1115.4,
-      "day_change_pct": 2.3,
-      "buy_zone": "\u20b91110.9 - \u20b91138.7",
-      "stop_loss": 1043.6,
-      "t1": 1259.0,
-      "t2": 1330.8,
-      "swing_low": 1043.6,
-      "atr": 26.68,
-      "logic": "EMA21 \u20b91085.0, DMA50 \u20b91053.2, RSI 56.6, Vol 2.17x."
-    },
-    {
-      "symbol": "POWERGRID",
-      "sector": "Nifty 500",
-      "horizon": "Short-Term (2-3 Weeks)",
-      "action": "BUY",
-      "cmp": 273.7,
-      "day_change_pct": 2.62,
-      "buy_zone": "\u20b9271.0 - \u20b9277.8",
-      "stop_loss": 261.8,
-      "t1": 297.5,
-      "t2": 309.4,
-      "swing_low": 261.8,
-      "atr": 5.13,
-      "logic": "EMA21 \u20b9266.9, DMA50 \u20b9261.8, RSI 57.1, Vol 1.59x."
-    },
     {
       "symbol": "ANTHEM",
       "sector": "Nifty 500",
@@ -5038,6 +5008,21 @@
       "logic": "EMA21 \u20b911660.4, DMA50 \u20b911407.0, RSI 52.7, Vol 0.29x."
     },
     {
+      "symbol": "BAJFINANCE",
+      "sector": "Nifty 500",
+      "horizon": "Mid-Term (6-8 Months)",
+      "action": "WATCH",
+      "cmp": 1081.5,
+      "day_change_pct": -0.81,
+      "buy_zone": "Extended / Wait > \u20b91110.9",
+      "stop_loss": 1028.14,
+      "t1": 1276.42,
+      "t2": 1359.18,
+      "swing_low": 1043.6,
+      "atr": 26.68,
+      "logic": "EMA21 \u20b91082.0, DMA50 \u20b91052.5, RSI 47.2, Vol 2.17x."
+    },
+    {
       "symbol": "BANKBARODA",
       "sector": "Nifty 500",
       "horizon": "Mid-Term (6-8 Months)",
@@ -5801,21 +5786,6 @@
       "swing_low": 5247.5,
       "atr": 165.07,
       "logic": "EMA21 \u20b95449.9, DMA50 \u20b95154.6, RSI 40.5, Vol 1.23x."
-    },
-    {
-      "symbol": "HBLENGINE",
-      "sector": "Nifty 500",
-      "horizon": "Mid-Term (6-8 Months)",
-      "action": "WATCH",
-      "cmp": 761.0,
-      "day_change_pct": 2.8,
-      "buy_zone": "Extended / Wait > \u20b9774.5",
-      "stop_loss": 704.0,
-      "t1": 915.65,
-      "t2": 986.2,
-      "swing_low": 704.0,
-      "atr": 21.44,
-      "logic": "EMA21 \u20b9738.5, DMA50 \u20b9768.5, RSI 58.5, Vol 3.0x."
     }
   ],
   "institutional_activity": [
