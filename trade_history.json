@@ -1,8 +1,8 @@
 {
-  "last_updated": "31 Dec 2026, 01:02 PM IST",
+  "last_updated": "31 Dec 2026, 02:07 PM IST",
   "summary": {
-    "total_signals": 17,
-    "open_count": 10,
+    "total_signals": 18,
+    "open_count": 11,
     "t1_hits": 0,
     "t2_hits": 0,
     "sl_hits": 7,
@@ -192,6 +192,17 @@
       "stop_loss": 261.8,
       "t1": 297.5,
       "t2": 309.4,
+      "status": "OPEN",
+      "exit_date": null,
+      "exit_price": null
+    },
+    {
+      "symbol": "ICICIGI",
+      "entry_date": "2026-12-31",
+      "entry_price": 1737.3,
+      "stop_loss": 1621.0,
+      "t1": 1969.9,
+      "t2": 2086.2,
       "status": "OPEN",
       "exit_date": null,
       "exit_price": null
